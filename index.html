@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lawgic — Static Demo</title>
+  <style>
+    /* Basic reset */
+    * { box-sizing: border-box; }
+    html,body { height:100%; margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:#0c1d1b; color:#e6eef0; }
+
+    /* Layout */
+    .app { min-height:100vh; position:relative; padding-bottom:48px; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:16px; }
+    .left, .right { display:flex; align-items:center; gap:12px; }
+    .btn { border:0; cursor:pointer; padding:8px 14px; border-radius:10px; font-weight:600; }
+    .btn-primary { background:#1a2b6d; color:white; box-shadow:0 6px 18px rgba(26,43,109,0.18); }
+    .btn-green { background:#1faa59; color:white; }
+    .btn-ghost { background:transparent; color:#e6eef0; border-radius:8px; padding:8px; }
+    .small-btn { padding:6px 10px; font-size:14px; border-radius:8px; }
+
+    /* Back button */
+    .back { background:#14202b; display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:999px; }
+
+    /* Pages */
+    .page { display:none; padding:32px 20px; max-width:1100px; margin:0 auto; }
+    .page.active { display:block; }
+
+    /* Hero */
+    .hero { display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px; padding-top:36px; }
+    .brand-svg { width:420px; height:auto; max-width:86vw; }
+    .h1 { font-size:28px; color:#f7d77a; font-weight:700; margin:0; }
+    .lead { color:#cdddde; max-width:720px; margin:0 auto; }
+
+    /* Buttons row */
+    .actions { display:flex; gap:12px; margin-top:8px; }
+
+    /* Upload card */
+    .card { background:#0f1720; border-radius:14px; padding:28px; border:1px dashed rgba(255,255,255,0.06); }
+    .grid { display:grid; gap:16px; grid-template-columns:repeat(3,1fr); }
+    .doc { background:#12161a; padding:16px; border-radius:12px; cursor:pointer; }
+
+    /* Summary layout */
+    .columns { display:grid; gap:16px; grid-template-columns:1fr 1fr; }
+    .panel { background:#0f1720; padding:18px; border-radius:12px; height:70vh; overflow:auto; }
+
+    /* Chat input area */
+    .chat-row { display:flex; gap:8px; margin-top:12px; }
+    input[type="text"] { flex:1; padding:10px 12px; background:#0b1113; color:#e6eef0; border:1px solid rgba(255,255,255,0.04); border-radius:10px; }
+
+    /* Footer */
+    footer { position:fixed; left:0; right:0; bottom:0; background:#0f1720; padding:10px 18px; display:flex; justify-content:center; color:#b8c7c8; font-size:13px; }
+
+    /* Modal */
+    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.55); display:flex; align-items:center; justify-content:center; z-index:40; }
+    .modal { background:#0f1720; border-radius:12px; padding:20px; width:100%; max-width:420px; box-shadow:0 10px 30px rgba(0,0,0,0.6); }
+    .input { width:100%; padding:10px 12px; border-radius:8px; background:#0b1113; border:1px solid rgba(255,255,255,0.04); color:#e6eef0; margin-bottom:10px; }
+
+    /* Tiny helpers */
+    .muted { color:#9fb0b1; font-size:13px; }
+    .title { color:#f7d77a; margin-bottom:8px; font-weight:700; }
+    .error { color:#ff8a8a; font-size:13px; margin-bottom:8px; }
+
+    /* Animations */
+    @keyframes floatIn {
+      0% { opacity:0; transform:translateY(8px) scale(.98) rotate(-3deg); }
+      100% { opacity:1; transform:translateY(0) scale(1) rotate(0); }
+    }
+    .animate-in { animation:floatIn 900ms cubic-bezier(.2,.9,.3,1) both; }
+
+    /* Responsive */
+    @media (max-width:900px) {
+      .grid { grid-template-columns:repeat(1,1fr); }
+      .columns { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- Header -->
+    <header>
+      <div class="left">
+        <div id="backWrap" style="display:none;">
+          <button id="backBtn" class="back" aria-label="Back">
+            <!-- simple left arrow -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M15 18l-6-6 6-6" stroke="#e6eef0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="right" id="authControls">
+        <!-- Login/Signup or user info will be inserted here -->
+        <button class="btn btn-primary small-btn" id="loginBtn">Login</button>
+        <button class="btn btn-green small-btn" id="signupBtn">Sign up</button>
+      </div>
+    </header>
+
+    <!-- Pages -->
+    <main>
+      <!-- Welcome -->
+      <section id="welcome" class="page active">
+        <div class="hero">
+          <div class="brand animate-in">
+            <!-- Inline decorative SVG hero -->
+            <svg class="brand-svg" viewBox="0 0 420 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lawgic">
+              <rect width="100%" height="100%" fill="none"/>
+              <text x="50%" y="38%" dominant-baseline="middle" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="48" fill="#D4AF37">LAWGIC</text>
+              <text x="50%" y="74%" dominant-baseline="middle" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" fill="#D4AF37">YOUR RELIABLE PARTNER</text>
+            </svg>
+          </div>
+
+          <h1 class="h1">Welcome to Lawgic</h1>
+          <p class="lead">Demystify complex legal documents with AI. Choose your preferred way to interact:</p>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="toChat">Chat Mode</button>
+            <button class="btn btn-green" id="toVoice">Voice Mode</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard -->
+      <section id="dashboard" class="page">
+        <h2 class="title">Upload Your Document</h2>
+        <div class="card">
+          <p class="muted">Drag & drop your legal document here (UI-only demo)</p>
+          <div style="height:18px;"></div>
+          <button class="btn small-btn" id="browseBtn">Browse Files</button>
+        </div>
+
+        <div style="height:26px"></div>
+
+        <h3 class="title">Recent Documents</h3>
+        <div class="grid" id="recentList">
+          <div class="doc" data-doc="Rental Agreement.pdf"> <strong class="muted">Rental Agreement.pdf</strong><div class="muted" style="margin-top:6px">Uploaded recently</div></div>
+          <div class="doc" data-doc="Loan Contract.pdf"> <strong class="muted">Loan Contract.pdf</strong><div class="muted" style="margin-top:6px">Uploaded recently</div></div>
+          <div class="doc" data-doc="TOS.pdf"> <strong class="muted">TOS.pdf</strong><div class="muted" style="margin-top:6px">Uploaded recently</div></div>
+        </div>
+      </section>
+
+      <!-- Summary / Viewer -->
+      <section id="summary" class="page">
+        <div class="columns">
+          <div class="panel" id="originalDoc">
+            <h3 style="color:#f7d77a;margin-top:0">Original Document</h3>
+            <p class="muted">Upload / select a document to view full original text. (Demo placeholder)</p>
+            <div style="height:10px"></div>
+            <pre style="white-space:pre-wrap;color:#cfe6e7;font-size:14px">[Legal text content will be displayed here...]</pre>
+          </div>
+
+          <div class="panel">
+            <h3 style="color:#f7d77a;margin-top:0">AI Simplified Summary</h3>
+            <p style="color:#cfe6e7">This rental agreement states that the tenant must pay rent on the 5th of each month. The landlord is responsible for major repairs. Early termination fees apply.</p>
+
+            <div class="chat-row" style="margin-top:16px">
+              <input type="text" id="chatInput" placeholder="Ask a question..." />
+              <button id="sendBtn" class="btn small-btn btn-primary">Send</button>
+              <button id="micBtn" class="btn small-btn btn-green" title="Voice (demo)">Mic</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Auth Modal (hidden) -->
+    <div id="modalWrap" style="display:none;"></div>
+
+    <!-- Footer -->
+    <footer>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 1l8 4v6c0 5-3.6 9.7-8 11-4.4-1.3-8-6-8-11V5l8-4z" stroke="#7EE0A4" stroke-width="1.2" fill="none"/></svg>
+        <div>End-to-End Encrypted | Built for Indian Laws</div>
+      </div>
+    </footer>
+  </div>
+
+<script>
+  // Simple single-file client-side behavior for the static HTML version.
+
+  // DOM references
+  const pages = {
+    welcome: document.getElementById('welcome'),
+    dashboard: document.getElementById('dashboard'),
+    summary: document.getElementById('summary'),
+  };
+  const backWrap = document.getElementById('backWrap');
+  const backBtn = document.getElementById('backBtn');
+  const loginBtn = document.getElementById('loginBtn');
+  const signupBtn = document.getElementById('signupBtn');
+  const authControls = document.getElementById('authControls');
+  const modalWrap = document.getElementById('modalWrap');
+  const recentList = document.getElementById('recentList');
+
+  let current = 'welcome';
+  function showPage(name) {
+    Object.values(pages).forEach(p => p.classList.remove('active'));
+    pages[name].classList.add('active');
+    current = name;
+    backWrap.style.display = (name !== 'welcome') ? 'inline-flex' : 'none';
+  }
+
+  // initial
+  showPage('welcome');
+
+  // navigation buttons
+  document.getElementById('toChat').addEventListener('click', () => showPage('dashboard'));
+  document.getElementById('toVoice').addEventListener('click', () => showPage('dashboard'));
+  document.getElementById('browseBtn').addEventListener('click', () => alert('File upload UI (demo): hook up file picker here.'));
+  backBtn.addEventListener('click', () => showPage('welcome'));
+
+  // click recent documents -> summary view
+  recentList.addEventListener('click', (ev) => {
+    let el = ev.target;
+    while (el && !el.dataset?.doc) el = el.parentElement;
+    if (el && el.dataset.doc) {
+      // set document title in summary if wanted
+      document.getElementById('originalDoc').querySelector('pre').textContent = `[Contents of ${el.dataset.doc}] \\n\\n(Original document placeholder)`;
+      showPage('summary');
+    }
+  });
+
+  // Mock Auth using localStorage
+  function updateAuthUI() {
+    const raw = localStorage.getItem('lawgic_user');
+    authControls.innerHTML = '';
+    if (raw) {
+      const user = JSON.parse(raw);
+      const container = document.createElement('div');
+      container.style.display = 'flex';
+      container.style.alignItems = 'center';
+      container.style.gap = '10px';
+
+      const userBox = document.createElement('div');
+      userBox.style.background = '#0f1720';
+      userBox.style.padding = '8px 10px';
+      userBox.style.borderRadius = '999px';
+      userBox.style.display = 'flex';
+      userBox.style.alignItems = 'center';
+      userBox.style.gap = '8px';
+      userBox.innerHTML = '<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z\" stroke=\"#cfe6e7\" stroke-width=\"1.2\" fill=\"none\"/></svg>'
+        + '<span style=\"color:#cfe6e7;font-size:14px\">' + (user.name || user.email) + '</span>';
+      container.appendChild(userBox);
+
+      const logout = document.createElement('button');
+      logout.className = 'btn small-btn';
+      logout.style.background = '#b91c1c';
+      logout.style.color = 'white';
+      logout.textContent = 'Logout';
+      logout.addEventListener('click', () => { localStorage.removeItem('lawgic_user'); updateAuthUI(); });
+      container.appendChild(logout);
+
+      authControls.appendChild(container);
+    } else {
+      const login = document.createElement('button');
+      login.className = 'btn btn-primary small-btn';
+      login.id = 'loginBtn2';
+      login.textContent = 'Login';
+      login.addEventListener('click', () => openAuthModal('login'));
+      const signup = document.createElement('button');
+      signup.className = 'btn btn-green small-btn';
+      signup.textContent = 'Sign up';
+      signup.addEventListener('click', () => openAuthModal('signup'));
+      authControls.appendChild(login);
+      authControls.appendChild(signup);
+    }
+  }
+
+  // initial auth UI
+  updateAuthUI();
+
+  // wire existing static buttons (for first-render)
+  document.getElementById('loginBtn')?.addEventListener('click', () => openAuthModal('login'));
+  document.getElementById('signupBtn')?.addEventListener('click', () => openAuthModal('signup'));
+
+  function openAuthModal(mode = 'login') {
+    modalWrap.innerHTML = '';
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.style.zIndex = 9999;
+
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.innerHTML = `
+      <h3 style="margin:0 0 10px;color:#f7d77a;font-weight:700">${mode === 'login' ? 'Login' : 'Sign up'}</h3>
+      <div id="authError" style="display:none;color:#ff8a8a;margin-bottom:8px"></div>
+      <form id="authForm">
+        ${mode === 'signup' ? '<input name="name" placeholder="Full name" class="input" />' : ''}
+        <input name="email" placeholder="Email" type="email" class="input" />
+        <input name="password" placeholder="Password" type="password" class="input" />
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="submit" class="btn btn-primary small-btn">${mode === 'login' ? 'Login' : 'Create account'}</button>
+          <button type="button" id="toggleMode" class="btn small-btn" style="background:transparent;color:#cfe6e7">${mode === 'login' ? 'Create an account' : 'Have an account? Login'}</button>
+        </div>
+        <div style="height:8px"></div>
+        <button type="button" id="closeAuth" class="muted" style="background:none;border:none;cursor:pointer">Close</button>
+      </form>
+    `;
+    backdrop.appendChild(modal);
+    modalWrap.appendChild(backdrop);
+    modalWrap.style.display = 'block';
+
+    const form = document.getElementById('authForm');
+    const authError = document.getElementById('authError');
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(form);
+      const email = fd.get('email')?.trim();
+      const password = fd.get('password')?.trim();
+      const name = fd.get('name')?.trim();
+      if (!email || !password || (mode === 'signup' && !name)) {
+        authError.textContent = 'Please fill all required fields.';
+        authError.style.display = 'block';
+        return;
+      }
+      const saved = { name: mode === 'signup' ? name : (name || 'User'), email };
+      localStorage.setItem('lawgic_user', JSON.stringify(saved));
+      modalWrap.innerHTML = '';
+      modalWrap.style.display = 'none';
+      updateAuthUI();
+    });
+
+    document.getElementById('closeAuth').addEventListener('click', () => {
+      modalWrap.innerHTML = '';
+      modalWrap.style.display = 'none';
+    });
+
+    document.getElementById('toggleMode').addEventListener('click', () => {
+      modalWrap.innerHTML = '';
+      openAuthModal(mode === 'login' ? 'signup' : 'login');
+    });
+  }
+
+  // Chat input (demo)
+  document.getElementById('sendBtn').addEventListener('click', () => {
+    const q = document.getElementById('chatInput').value.trim();
+    if (!q) return alert('Type a question (demo).');
+    alert('Demo AI reply for question:\\n\"' + q + '\"\\n\\n(Since this is HTML-only demo, integrate your AI backend to answer.)');
+  });
+
+  // Voice button (placeholder)
+  document.getElementById('micBtn').addEventListener('click', () => alert('Voice mode demo: integrate Web Speech API / backend for real voice support.'));
+
+  // simple keyboard accessibility: Esc to close modal
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      modalWrap.innerHTML = '';
+      modalWrap.style.display = 'none';
+    }
+  });
+</script>
+</body>
+</html>
